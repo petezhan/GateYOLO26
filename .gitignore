@@ -1,0 +1,56 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+*.egg
+*.whl
+
+# Virtual environment
+venv/
+.venv/
+env/
+ENV/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Training artifacts
+runs/
+weights/
+*.pt
+*.pth
+*.onnx
+*.engine
+*.torchscript
+*.mlmodel
+*.tflite
+
+# Datasets (large, should not be uploaded)
+data/
+datasets/
+NEU-DET/
+NEU-DETyolo_train/
+
+# Logs
+logs/
+*.log
+
+# Docs build
+site/
+
+# Environment
+.env
+*.env

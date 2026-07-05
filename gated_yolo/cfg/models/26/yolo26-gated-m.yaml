@@ -1,0 +1,42 @@
+# Ultralytics 🚀 AGPL-3.0 License - https://ultralytics.com/license
+# YOLO26-Gated-M: Medium Scale for Industrial Metal Surface Inspection
+
+# Parameters
+nc: 6 # number of defect classes
+end2end: True # whether to use end-to-end mode
+reg_max: 1 # DFL bins
+scale: m
+scales:
+  # [depth, width, max_channels]
+  m: [0.50, 1.00, 512]   # Medium scale configuration
+
+# Backbone
+backbone:
+  # [from, repeats, module, args]
+  - [-1, 1, Conv, [96, 3, 2]]      # 0-P1/2 (Increased from 64)
+  - [-1, 1, Conv, [192, 3, 2]]     # 1-P2/4 (Increased from 128)
+  - [-1, 3, GatedC3k2, [384, False, 0.25]]  # 2-Gated block 1 (Repeats: 2->3, Channels: 256->384)
+  - [-1, 1, Conv, [384, 3, 2]]     # 3-P3/8
+  - [-1, 3, GatedC3k2, [768, False, 0.25]]  # 4-Gated block 2 (Repeats: 2->3, Channels: 512->768)
+  - [-1, 1, Conv, [768, 3, 2]]     # 5-P4/16
+  - [-1, 3, GatedC3k2, [768, True]]         # 6-Gated block 3 (Repeats: 2->3)
+  - [-1, 1, Conv, [1152, 3, 2]]    # 7-P5/32 (Increased from 1024)
+  - [-1, 3, GatedC3k2, [1152, True]]        # 8-Gated block 4 (Repeats: 2->3)
+  - [-1, 1, SPPF, [1152, 5, 3, True]]       # 9
+  - [-1, 2, C2PSA, [1152]]                  # 10
+
+# Head
+head:
+  - [-1, 1, nn.Upsample, [None, 2, "nearest"]]
+  - [[-1, 5], 1, Concat, [1]]      # cat backbone P4
+  - [-1, 3, GatedC3k2, [768, True]]         # 13 - Gated fusion 1
+  - [-1, 1, nn.Upsample, [None, 2, "nearest"]]
+  - [[-1, 3], 1, Concat, [1]]      # cat backbone P3
+  - [-1, 3, GatedC3k2, [384, True]]         # 16 (P3/8-small)
+  - [-1, 1, Conv, [384, 3, 2]]
+  - [[-1, 13], 1, Concat, [1]]     # cat head P4
+  - [-1, 3, GatedC3k2, [768, True]]         # 19 (P4/16-medium)
+  - [-1, 1, Conv, [768, 3, 2]]
+  - [[-1, 10], 1, Concat, [1]]     # cat head P5
+  - [-1, 1, GatedC3k2, [1152, True, 0.5, True]]  # 22 (P5/32-large)
+  - [[16, 19, 22], 1, Detect, [nc]]  # Detect(P3, P4, P5)
